@@ -22,7 +22,7 @@ class FilePublisher:
             self.path.write_text(content, encoding="utf-8")
         elif self.mode == "prepend":
             existing = self.path.read_text(encoding="utf-8")
-            self.path.write_text(content + "\n" + existing, encoding="utf-8")
+            self.path.write_text(content, encoding="utf-8")
         elif self.mode == "append":
             existing = self.path.read_text(encoding="utf-8")
             self.path.write_text(existing + "\n" + content, encoding="utf-8")
