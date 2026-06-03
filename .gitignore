@@ -1,0 +1,52 @@
+#Entornos virtuales
+.venv/
+venv/
+ENV/
+env/
+
+# Python cache 
+__pycache__/
+*.pyc 
+*.pyo 
+*.pyd
+
+# Distribucion / build
+dist/
+build/
+*.egg-info/
+.eggs/
+
+# Logs
+*.log  
+
+# IDEs
+.vscode/
+.idea/
+
+# Sistema operativo 
+.DS_Store
+Thumbs.db   
+
+#Testing / coverage 
+.pytest_cache/
+.coverage
+htmlcov/
+
+
+# Jupyter 
+.ipynb_checkpoints/
+
+# Variables de entorno
+.env
+.env.*
+
+# Git accidental submodales o leftovers
+.git/
+
+# Cache de herramientas
+.mypy_cache/
+.ruff_cache/
+.hatch/
+
+# Node 
+node_modules/

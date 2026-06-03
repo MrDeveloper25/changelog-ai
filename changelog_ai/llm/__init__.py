@@ -5,9 +5,32 @@ class LLMConfig:
 
 
 class LLMCache:
-    def __init__(self):
-        pass
+    def __init__(self, config=None):
+        self.config = config
+        self.store = {}
+
+    def get(self, key, default=None):
+        return self.store.get(key, default)
+    
+    def set(self, key, value):
+        self.store[key] = value
 
 
-def get_adapter(*args, **kwargs):
-    raise NotImplementedError("LLM adapter not implemented yet")
+class MockAdapter:
+    def complete(self, prompt: str, **kwargs):
+        return """
+# Changelog
+
+## Added
+- Mock feature generated from commits
+
+## Fixed
+- Mock fixes applied
+
+## Changed
+- System improvements
+"""
+
+
+def get_adapter(config=None):
+    return MockAdapter()
