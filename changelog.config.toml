@@ -1,0 +1,102 @@
+# changelog-ai configuration
+# Place this file at the root of your repository.
+# Run `changelog-ai init` to generate it interactively.
+
+[changelog]
+# Output file path (relative to repo root)
+output = "CHANGELOG.md"
+
+# Format: "markdown" | "json" | "html"
+format = "markdown"
+
+# Keep a Changelog spec: https://keepachangelog.com
+spec = "keep-a-changelog"
+
+# Repo URL for commit links (auto-detected from git remote if omitted)
+# repo_url = "https://github.com/your-org/your-repo"
+
+# How far back to look (tag name, commit SHA, or ISO date)
+# since = "v1.0.0"
+
+[llm]
+# Provider: "openai" | "anthropic" | "ollama" | "azure"
+provider = "anthropic"
+
+# Model name (provider-specific)
+# OpenAI:    "gpt-4o", "gpt-4-turbo", "gpt-3.5-turbo"
+# Anthropic: "claude-opus-4-6", "claude-sonnet-4-6", "claude-haiku-4-5"
+# Ollama:    "llama3", "mistral", "codellama"
+model = "claude-haiku-4-5"
+
+# API key — prefer environment variables: ANTHROPIC_API_KEY / OPENAI_API_KEY
+# api_key = ""
+
+# Temperature: 0.0 (factual) → 1.0 (creative). Default 0.3 for consistency.
+temperature = 0.3
+
+# Max tokens for each LLM call
+max_tokens = 2048
+
+# Cache LLM responses to avoid re-processing unchanged commits
+cache = true
+cache_dir = ".changelog-ai-cache"
+
+[llm.ollama]
+# Base URL for local Ollama instance
+base_url = "http://localhost:11434"
+
+[grouper]
+# Minimum impact score (0.0–1.0) to include a commit in the changelog
+min_score = 0.2
+
+# Commit types to always skip (regex patterns)
+skip_patterns = [
+    "^chore\\(deps\\):",
+    "^chore\\(release\\):",
+    "^Merge (pull request|branch)",
+    "^\\[skip changelog\\]",
+    "^wip:",
+]
+
+# Merge related commits that touch the same files or share a scope
+merge_related = true
+merge_threshold = 0.8
+
+[formatter]
+# Include commit SHAs in output
+show_sha = true
+
+# Shorten SHAs to N chars (7 = git default)
+sha_length = 7
+
+# Include author names
+show_authors = true
+
+# Group by: "type" | "scope" | "date"
+group_by = "type"
+
+# Date format for section headers
+date_format = "%Y-%m-%d"
+
+# Emoji in section headers
+use_emoji = true
+
+[publishers]
+# Write the formatted changelog to a file
+[publishers.file]
+enabled = true
+path = "CHANGELOG.md"
+mode = "prepend"   # "prepend" | "overwrite" | "append"
+
+# Create a GitHub Release with the changelog as release notes
+[publishers.github]
+enabled = false
+# token read from GITHUB_TOKEN env var
+draft = false
+prerelease = false
+
+# Post a Slack notification when changelog is published
+[publishers.slack]
+enabled = false
+# webhook_url read from SLACK_WEBHOOK_URL env var
+channel = "#releases"

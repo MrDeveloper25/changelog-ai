@@ -1,0 +1,42 @@
+name: CI
+ 
+on:
+  push:
+    branches: ["main", "develop"]
+  pull_request:
+    branches: ["main"]
+ 
+jobs:
+  test:
+    name: Test (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12"]
+ 
+    steps:
+      - uses: actions/checkout@v4
+ 
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+ 
+      - name: Install dependencies
+        run: |
+          pip install -e ".[dev]"
+ 
+      - name: Lint
+        run: ruff check changelog_ai tests
+ 
+      - name: Type check
+        run: mypy changelog_ai --ignore-missing-imports
+ 
+      - name: Run tests
+        run: pytest --cov=changelog_ai --cov-report=xml
+ 
+      - name: Upload coverage
+        uses: codecov/codecov-action@v4
+        if: matrix.python-version == '3.11'
+        with:
+          file: ./coverage.xml
