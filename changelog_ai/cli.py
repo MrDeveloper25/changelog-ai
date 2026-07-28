@@ -6,7 +6,8 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 from typing import Optional
- 
+from changelog_ai.pipeline import run_pipeline
+
 import typer
 from rich.console import Console
 from rich.panel import Panel
@@ -14,13 +15,15 @@ from rich.progress import Progress, SpinnerColumn, TextColumn
 from rich.syntax import Syntax
 from rich.table import Table
  
+
+
 app = typer.Typer(
     name="changelog-ai",
     help="Generate human-readable CHANGELOGs from git commits using AI.",
     add_completion=True,
     rich_markup_mode="rich",
 )
- 
+
 console = Console()
 err_console = Console(stderr=True)
  
@@ -31,11 +34,85 @@ def _setup_logging(verbose: bool) -> None:
  
  
 # ──────────────────────────────────────────────────────────────────────────────
-# run
+# (Zero-Config: changelog-ai .)
 # ──────────────────────────────────────────────────────────────────────────────
  
+
+@app.callback(invoke_without_command=True)
+def main(
+    ctx: typer.Context,
+    path: str = typer.Argument(".", help="Execution path to the Git repository."),
+    dry_run: bool = typer.Option(False, "--dry-run", help="Print the result without modify files."),
+    verbose: bool = typer.Option(False, "--verbose", help="Show debug logs."),
+):
+    """Default unified input flow for commands of type: changelog-ai ."""
+    if ctx.invoked_subcommand is not None:
+        return
+    
+    _setup_logging(verbose)
+
+    from changelog_ai.config import Config
+    from changelog_ai.pipeline import Pipeline
+
+
+
+    try:
+        cfg = Config.load()
+    except Exception:
+
+        from changelog_ai.config import DEFAULT_CONFIG_FILES
+        cfg = DEFAULT_CONFIG_FILES
+
+
+
+    with Progress(
+        SpinnerColumn(),
+        TextColumn("[progress.description]{task.description}"),
+        console=console,
+        transient=True,
+    ) as progress:
+        progress.add_task("Generating changelog automatically...", total=None)
+        try:
+            pipeline = Pipeline(cfg, repo_path=Path(path))
+            entry = pipeline.run(dry_run=dry_run)
+        except Exception as exc:
+            err_console.print(f"[bold red]Error:[/] {exc}")
+            raise typer.Exit(1)
+        
+        content = getattr(entry, "_rendered_content", "")
+    
+
+    if dry_run:
+        console.print(Panel("[bold yellow]DRY RUN[/] - output not written"))
+        if getattr(cfg.changelog, "format", "markdown") == "markdown":
+            console.print(Syntax(content, "markdown", theme="monokai"))
+        else:
+            console.print(content)
+    else:
+        if entry:
+            console.print(
+                Panel(
+                    f"[bold green]✓[/] Changelog generated for [bold]{entry.version}[/]\n"
+                    f"{len(entry.all_commits)} commits → {len(entry.groups)} sections",
+                    title="changelog-ai",
+                    border_style="green",  
+                )
+            )
+
+   
+# ──────────────────────────────────────────────────────────────────────────────
+# (RUN)
+# ──────────────────────────────────────────────────────────────────────────────
+
+
+
 @app.command()
 def run(
+    emoji: bool | None = typer.Option(
+        None, 
+        "--emoji/--no-emoji",
+        help="Enable or disable emoji section headers",
+    ),
     version: Optional[str] = typer.Option(
         None, "--version", "-v", help="Version string (e.g. v1.2.0). Auto-detected from tags."
     ),
@@ -63,6 +140,9 @@ def run(
     from changelog_ai.pipeline import Pipeline
  
     cfg = Config.load(config)
+
+    if emoji is not None:
+        cfg.formatter.use_emoji = emoji
     if format:
         cfg.changelog.format = format
  
@@ -80,7 +160,7 @@ def run(
             err_console.print(f"[bold red]Error:[/] {exc}")
             raise typer.Exit(1)
  
-    content = getattr(entry, "_rendered_content", "")
+        content = getattr(entry, "_rendered_content", "")
  
     if dry_run:
         console.print(Panel("[bold yellow]DRY RUN[/] — output not written"))
@@ -184,9 +264,7 @@ enabled = false
 """
     config_path.write_text(toml_content)
     console.print(f"[green]✓[/] Created [bold]{config_path}[/]")
-    console.print("\nNext steps:")
-    console.print(f"  1. Set your API key: [cyan]export ANTHROPIC_API_KEY=...[/]")
-    console.print(f"  2. Run: [cyan]changelog-ai run[/]")
+
  
  
 # ──────────────────────────────────────────────────────────────────────────────

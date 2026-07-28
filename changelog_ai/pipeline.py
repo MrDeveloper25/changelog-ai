@@ -12,7 +12,9 @@ import logging
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
- 
+
+from changelog_ai.config import load_or_create_default_config
+from changelog_ai.llm.base import execute_llm_with_recovery
 from changelog_ai.config import Config
 from changelog_ai.formatter.html import HtmlFormatter
 from changelog_ai.formatter.json_fmt import JsonFormatter
@@ -28,6 +30,39 @@ from changelog_ai.models import ChangelogEntry
  
 logger = logging.getLogger(__name__)
  
+
+
+def detect_git_repo(start_path: str = ".") -> Repo:
+    """Search the Git repository recursively up."""
+    try:
+        return Repo(start_path, search_parent_directories=True)
+    except (InvalidGitRepositoryError, NoSuchPathError):
+        print("❌ Error: The current directory or its superiors do not contain a valid Git repository (.git).")
+        raise SystemExit(1)
+def run_pipeline(target_path: str, dry_run: bool = False):
+    """Block execution of the complete process (Zero-Config)."""
+    # 1. Entorno e infraestructura 
+    repo = detect_git_repo(target_path)
+    config = load_or_create_default_config()
+
+ 
+    commits = []
+
+    # 3. Procesamiento y robustez de IA
+
+    raw_output = execute_llm_with_recovery(commits, config, prompt_render_func=None)
+
+
+    #4. Formateador y Escritura/Publisher
+    if dry_run:
+        print("\n-- [DRY RUN PREVIEW] ---")
+        print(raw_output)
+    else:
+        output_file = config["changelog"]["output"]
+        
+        with open(output_file, "w", encoding="utf-8") as f:
+            f.write(raw_output)
+        print(f" Changelog generado eficientemente en: {output_file}")
  
 class Pipeline:
     """End-to-end changelog generation pipeline."""

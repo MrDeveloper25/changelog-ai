@@ -16,7 +16,75 @@ else:
         import tomli as tomllib  # type: ignore[no-reuse-import]
  
  
-DEFAULT_CONFIG_FILES = ["changelog.config.toml", ".changelog-ai.toml"]
+DEFAULT_CONFIG_FILES = {
+    "changelog": {
+        "output":"CHANGELOG.md",
+        "format":"markdown",
+        "spec": "keep-a-changelog"
+    },
+    "llm": {
+        "provider": "anthropic",
+        "model": "claude-haiku-4-5",
+        "temperature": 0.3,
+        "max-tokens": 2048,
+        "cache": True,
+        "cache_dir": ".changelog-ai-cache"    
+    },
+    "grouper": {
+        "min_score": 0.2,
+        "skip_patterns": [
+            r"^chore\(deps\):",
+            r"^chore\(release\):",
+            r"^Merge (pull request|branch)",
+            r"^\[skip changelog\]",
+            r"^wip:"
+        ],
+        "merge_related": True,
+        "merge_threshold": 0.8
+    },
+    "formatter": {
+        "show_sha": True,
+        "use_emoji": False,
+        "show_authors": True,
+        "sha_lenghth": 7,
+        "group_by": "type",
+        "date_format": "%Y-%m-%d"
+
+    },
+    "publishers": {
+        "file": {
+            "enabled": True,
+            "path": "CHANGELOG.md",
+            "mode": "prepend"
+        }
+    }
+    #{"changelog.config.toml", ".changelog-ai.toml"}
+}
+
+
+def load_or_create_default_config(config_name: str = "changelog.config.toml") -> dict:
+    """Carga de configuracion transparente. Si no existe, retorna los defaults."""
+    config_path = Path(config_name) 
+    if not config_path.exists():
+        return DEFAULT_CONFIG_FILES
+    
+    try:
+        with open(config_path, "rb") as f:
+            user_config = tomllib.load(f)
+
+        #Mezcla recursiva basica para no perder los defaults no especificados por el usuario
+        merged = DEFAULT_CONFIG_FILES.copy()
+        for key, value in user_config.items():
+            if isinstance(value, dict) and key in merged:
+                merged[key] = {**merged[key], **value}
+            else:
+                merged[key] = value
+            return merged
+    except Exception:
+        # Ante cualquier error de parseo del TOML, salvemos la ejecucion usando defaults
+        return DEFAULT_CONFIG_FILES
+    
+    
  
  
 @dataclass

@@ -65,12 +65,12 @@ merge_threshold = 0.8
 [formatter]
 # Include commit SHAs in output
 show_sha = true
+use_emoji = false
+show_authors = true
 
 # Shorten SHAs to N chars (7 = git default)
 sha_length = 7
 
-# Include author names
-show_authors = true
 
 # Group by: "type" | "scope" | "date"
 group_by = "type"
@@ -78,8 +78,7 @@ group_by = "type"
 # Date format for section headers
 date_format = "%Y-%m-%d"
 
-# Emoji in section headers
-use_emoji = true
+
 
 [publishers]
 # Write the formatted changelog to a file

@@ -6,6 +6,7 @@
 
 _mock_
 
+- (`dc411b5`) add test feature for changelog — _Said Gonzalez_
 - (`fbd0470`) add authentication layer — _Said Gonzalez_
 - (`f04eb0e`) add CLI run command improvements — _Said Gonzalez_
 
