@@ -1,12 +1,13 @@
 """Shared commit fixtures for tests."""
- 
+
 from datetime import datetime, timezone
-from changelog_ai.models import Author, Commit, CommitType, Diff, FileStat
- 
+
+from changelog_ai.models import Author, Commit, CommitType
+
 _NOW = datetime(2024, 6, 1, tzinfo=timezone.utc)
 _AUTHOR = Author(name="Ada Lovelace", email="ada@example.com")
- 
- 
+
+
 def make_commit(
     sha: str = "abc1234" * 5,
     subject: str = "feat: add new feature",
@@ -30,8 +31,8 @@ def make_commit(
         is_breaking=is_breaking,
         impact_score=score,
     )
- 
- 
+
+
 FEAT_COMMIT = make_commit("aaa", "feat(auth): add OAuth2 login", CommitType.FEAT, 0.75, "auth")
 FIX_COMMIT = make_commit("bbb", "fix(api): handle null response", CommitType.FIX, 0.6, "api")
 BREAKING_COMMIT = make_commit("ccc", "feat!: remove deprecated endpoints", CommitType.BREAKING, 1.0, is_breaking=True)

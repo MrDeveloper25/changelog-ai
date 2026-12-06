@@ -1,29 +1,29 @@
 """Render a ChangelogEntry as JSON for external integrations."""
- 
+
 from __future__ import annotations
- 
+
 import json
 from typing import Any
- 
+
 from changelog_ai.models import ChangelogEntry
- 
- 
+
+
 class JsonFormatter:
     """Serialise a ChangelogEntry to JSON."""
- 
+
     def __init__(self, indent: int = 2) -> None:
         self.indent = indent
- 
+
     def render(self, entry: ChangelogEntry) -> str:
         return json.dumps(self._entry_dict(entry), indent=self.indent, default=str)
- 
+
     def render_list(self, entries: list[ChangelogEntry]) -> str:
         return json.dumps(
             [self._entry_dict(e) for e in entries],
             indent=self.indent,
             default=str,
         )
- 
+
     def _entry_dict(self, entry: ChangelogEntry) -> dict[str, Any]:
         return {
             "version": entry.version,

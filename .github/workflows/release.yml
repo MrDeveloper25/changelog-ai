@@ -40,7 +40,7 @@ jobs:
           python-version: "3.11"
  
       - name: Install changelog-ai
-        run: pip install changelog-ai
+        run: pip install "git+https://github.com/MrDeveloper25/changelog-ai.git"
  
       # If no changelog.config.toml exists, generate a minimal one
       - name: Bootstrap config (if missing)

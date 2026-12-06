@@ -1,10 +1,9 @@
 """Render a ChangelogEntry as HTML for dashboards and web views."""
- 
+
 from __future__ import annotations
- 
+
 from changelog_ai.models import ChangelogEntry
- 
- 
+
 _HTML_TEMPLATE = """\
 <!DOCTYPE html>
 <html lang="en">
@@ -49,11 +48,11 @@ _HTML_TEMPLATE = """\
   {sections_html}
 </body>
 </html>"""
- 
- 
+
+
 class HtmlFormatter:
     """Produce a self-contained HTML changelog page."""
- 
+
     def render(self, entry: ChangelogEntry) -> str:
         intro_html = (
             f'<div class="intro">{entry.intro}</div>' if entry.intro else ""
@@ -67,7 +66,7 @@ class HtmlFormatter:
             intro_html=intro_html,
             sections_html=sections_html,
         )
- 
+
     def _render_section(self, group, repo_url) -> str:
         ai_summary_html = (
             f'<div class="ai-summary">{group.ai_summary}</div>'
@@ -84,7 +83,7 @@ class HtmlFormatter:
             f"{commits_html}"
             f"</div>"
         )
- 
+
     def _render_commit(self, commit, repo_url) -> str:
         sha = commit.sha[:7]
         sha_html = (

@@ -1,14 +1,14 @@
 """Abstract interface for LLM adapters."""
- 
+
 from __future__ import annotations
- 
+
+import os
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import Optional
-import os 
-from typing import List, Dict, Any
+from typing import Any
 
-def resolve_provider_chain(config: dict) -> List[Dict[str, Any]]:
+
+def resolve_provider_chain(config: dict) -> list[dict[str, Any]]:
 
     """
     Orden de prioridad dinamico en base a lo disponible en el entorno actual.
@@ -52,13 +52,13 @@ def resolve_provider_chain(config: dict) -> List[Dict[str, Any]]:
 def execute_llm_with_recovery(commits: list, config: dict, prompt_render_func) -> str:
     """Iterate over the available string. If one fails, it degrades to the next automatically"""
     from changelog_ai.llm.anthropic import AnthropicAdapter
-    from changelog_ai.llm.openai import OpenAIAdapter
     from changelog_ai.llm.ollama import OllamaAdapter
+    from changelog_ai.llm.openai import OpenAIAdapter
 
     provider_chain = resolve_provider_chain(config)
 
 
-    # Renderizar el prompt una sola vez para todos los reintentos 
+    # Renderizar el prompt una sola vez para todos los reintentos
     prompt = prompt_render_func(commits)
 
 
@@ -82,40 +82,40 @@ def execute_llm_with_recovery(commits: list, config: dict, prompt_render_func) -
                 adapter = AnthropicAdapter(llm_config)
             elif provider_name == "openai":
                 adapter = OpenAIAdapter(llm_config)
-                
+
             elif provider_name == "ollama":
                 adapter = OllamaAdapter(llm_config)
             else:
                 continue
             result = adapter.summarize_commits(prompt)
             return result
-    
+
         except Exception as e:
             last_error = e
             print(f" The supplier '{target_llm['provider']}'  failure or not available. Trying fallback...")
 
     raise RuntimeError(f"All AI providers failed. Last mistake: {last_error}")
- 
+
 @dataclass
 class LLMConfig:
     provider: str
     model: str
-    api_key: Optional[str] = None
+    api_key: str | None = None
     temperature: float = 0.3
     max_tokens: int = 2048
-    base_url: Optional[str] = None  # for Ollama / Azure
- 
- 
+    base_url: str | None = None  # for Ollama / Azure
+
+
 class LLMAdapter(ABC):
     """Base class for all LLM backends."""
- 
+
     def __init__(self, config: LLMConfig) -> None:
         self.config = config
- 
+
     @abstractmethod
-    def complete(self, prompt: str, system: Optional[str] = None) -> str:
+    def complete(self, prompt: str, system: str | None = None) -> str:
         """Send ``prompt`` to the model and return the text response."""
- 
+
     def summarize_commits(self, prompt: str) -> str:
         """Wrapper with a changelog-specific system prompt."""
         system = (
@@ -125,4 +125,3 @@ class LLMAdapter(ABC):
             "Use plain English. Do not repeat the commit messages verbatim."
         )
         return self.complete(prompt, system=system)
- 
