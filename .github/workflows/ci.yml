@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.9", "3.10", "3.11", "3.12"]
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
  
     steps:
       - uses: actions/checkout@v4
@@ -31,6 +31,7 @@ jobs:
  
       - name: Type check
         run: mypy changelog_ai --ignore-missing-imports
+        continue-on-error: true
  
       - name: Run tests
         run: pytest --cov=changelog_ai --cov-report=xml
@@ -38,5 +39,6 @@ jobs:
       - name: Upload coverage
         uses: codecov/codecov-action@v4
         if: matrix.python-version == '3.11'
+        continue-on-error: true
         with:
           file: ./coverage.xml

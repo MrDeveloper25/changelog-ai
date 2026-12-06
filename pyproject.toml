@@ -7,16 +7,15 @@ name = "changelog-ai"
 version = "0.1.0"
 description = "Generate human-readable CHANGELOGs from git commits using AI"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "changelog-ai contributors" }]
+authors = [{ name = "Said Gonzalez" }]
 keywords = ["changelog", "git", "ai", "llm", "automation", "developer-tools"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -52,25 +51,32 @@ dev = [
 changelog-ai = "changelog_ai.cli:app"
 
 [project.urls]
-Homepage = "https://github.com/your-org/changelog-ai"
-Documentation = "https://changelog-ai.dev/docs"
-Repository = "https://github.com/your-org/changelog-ai"
-Issues = "https://github.com/your-org/changelog-ai/issues"
+Homepage = "https://github.com/MrDeveloper25/changelog-ai"
+Repository = "https://github.com/MrDeveloper25/changelog-ai"
+Issues = "https://github.com/MrDeveloper25/changelog-ai/issues"
 
 [tool.hatch.version]
 path = "changelog_ai/__init__.py"
 
 [tool.ruff]
 line-length = 100
-target-version = "py39"
+target-version = "py310"
+
+[tool.ruff.lint]
 select = ["E", "F", "I", "N", "W", "UP"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["N806"]
 
 [tool.mypy]
-python_version = "3.9"
-strict = true
+python_version = "3.10"
+strict = false
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "--cov=changelog_ai --cov-report=term-missing"

@@ -2,10 +2,9 @@
 
 **Generate human-readable CHANGELOGs from git commits using AI.**
 
-[![PyPI version](https://img.shields.io/pypi/v/changelog-ai)](https://pypi.org/project/changelog-ai/)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue)](https://www.python.org/downloads/)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![CI](https://github.com/your-org/changelog-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/your-org/changelog-ai/actions)
+[![CI](https://github.com/MrDeveloper25/changelog-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/MrDeveloper25/changelog-ai/actions)
 
 ---
 
@@ -14,10 +13,10 @@ Generate polished, user-friendly changelogs directly from your Git history using
 ## Installation
 
 ```bash
-pip install changelog-ai
+pip install "git+https://github.com/MrDeveloper25/changelog-ai.git"
 ```
 
-Python **3.9+** is required.
+Python **3.10+** is required.
 
 ---
 

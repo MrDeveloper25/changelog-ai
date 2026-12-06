@@ -1,36 +1,31 @@
-class LLMConfig:
-    def __init__(self, *args, **kwargs):
-        self.provider = "mock"
-        self.model = "mock"
+"""LLM adapters, configuration and cache."""
+
+from __future__ import annotations
+
+from changelog_ai.llm.base import LLMAdapter, LLMConfig
+from changelog_ai.llm.cache import LLMCache
+
+__all__ = ["LLMAdapter", "LLMCache", "LLMConfig", "get_adapter"]
 
 
-class LLMCache:
-    def __init__(self, config=None):
-        self.config = config
-        self.store = {}
+def get_adapter(config: LLMConfig) -> LLMAdapter:
+    """Return the adapter for ``config.provider``."""
+    provider = config.provider.lower()
 
-    def get(self, key, default=None):
-        return self.store.get(key, default)
-    
-    def set(self, key, value):
-        self.store[key] = value
+    if provider == "anthropic":
+        from changelog_ai.llm.anthropic import AnthropicAdapter
 
+        return AnthropicAdapter(config)
+    if provider in ("openai", "azure"):
+        from changelog_ai.llm.openai import OpenAIAdapter
 
-class MockAdapter:
-    def complete(self, prompt: str, **kwargs):
-        return """
-# Changelog
+        return OpenAIAdapter(config)
+    if provider == "ollama":
+        from changelog_ai.llm.ollama import OllamaAdapter
 
-## Added
-- Mock feature generated from commits
+        return OllamaAdapter(config)
 
-## Fixed
-- Mock fixes applied
-
-## Changed
-- System improvements
-"""
-
-
-def get_adapter(config=None):
-    return MockAdapter()
+    raise ValueError(
+        f"Unknown LLM provider '{config.provider}'. "
+        "Use one of: anthropic, openai, azure, ollama."
+    )

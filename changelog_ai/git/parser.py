@@ -1,16 +1,15 @@
 """Parse raw git commits into structured Commit objects.
- 
+
 Supports the Conventional Commits specification:
 https://www.conventionalcommits.org/
 """
- 
+
 from __future__ import annotations
- 
+
 import re
-from typing import Optional
- 
+
 from changelog_ai.models import Commit, CommitType
- 
+
 # Matches:  type(scope)!: subject
 #           type!: subject
 #           type: subject
@@ -21,10 +20,10 @@ _CONVENTIONAL_RE = re.compile(
     r":\s*(?P<subject>.+)$",
     re.MULTILINE,
 )
- 
+
 # Detects BREAKING CHANGE in footer
 _BREAKING_FOOTER_RE = re.compile(r"^BREAKING[- ]CHANGE:", re.MULTILINE)
- 
+
 _TYPE_MAP: dict[str, CommitType] = {
     "feat": CommitType.FEAT,
     "feature": CommitType.FEAT,
@@ -51,19 +50,19 @@ _TYPE_MAP: dict[str, CommitType] = {
     "deprecated": CommitType.DEPRECATE,
     "breaking": CommitType.BREAKING,
 }
- 
- 
+
+
 class CommitParser:
     """Parse a list of raw Commit objects, populating type/scope/subject fields."""
- 
+
     def parse_all(self, commits: list[Commit]) -> list[Commit]:
         for commit in commits:
             self._parse(commit)
         return commits
- 
+
     def _parse(self, commit: Commit) -> None:
         subject_line = commit.message.split("\n")[0].strip()
- 
+
         match = _CONVENTIONAL_RE.match(subject_line)
         if match:
             raw_type = match.group("type").lower()
@@ -74,15 +73,15 @@ class CommitParser:
         else:
             commit.commit_type = self._infer_type(subject_line)
             commit.subject = subject_line
- 
+
         # Footer-based breaking change
         if _BREAKING_FOOTER_RE.search(commit.message):
             commit.is_breaking = True
- 
+
         # Breaking changes get their own type for grouping
         if commit.is_breaking:
             commit.commit_type = CommitType.BREAKING
- 
+
     def _infer_type(self, subject: str) -> CommitType:
         """Heuristic fallback for non-conventional commits."""
         lower = subject.lower()
@@ -105,4 +104,3 @@ class CommitParser:
         if any(w in lower for w in ("security", "vuln", "cve", "auth")):
             return CommitType.SECURITY
         return CommitType.UNKNOWN
- 

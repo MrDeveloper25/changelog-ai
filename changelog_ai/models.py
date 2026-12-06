@@ -5,7 +5,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
-from typing import Optional
 
 
 class CommitType(str, Enum):
@@ -84,7 +83,7 @@ class FileStat:
     is_new: bool = False
     is_deleted: bool = False
     is_renamed: bool = False
-    old_path: Optional[str] = None
+    old_path: str | None = None
 
     @property
     def changes(self) -> int:
@@ -117,11 +116,11 @@ class Commit:
     message: str
     author: Author
     timestamp: datetime
-    diff: Optional[Diff] = None
+    diff: Diff | None = None
 
     # Parsed conventional-commit fields (populated by parser)
-    commit_type: Optional[CommitType] = None
-    scope: Optional[str] = None
+    commit_type: CommitType | None = None
+    scope: str | None = None
     subject: str = ""
     body: str = ""
     footer: str = ""
@@ -129,11 +128,11 @@ class Commit:
 
     # Populated by grouper
     impact_score: float = 0.0
-    group_id: Optional[str] = None
+    group_id: str | None = None
 
     # Populated by LLM
-    ai_summary: Optional[str] = None
-    ai_details: Optional[str] = None
+    ai_summary: str | None = None
+    ai_details: str | None = None
 
     def short(self, length: int = 7) -> str:
         return self.sha[:length]
@@ -149,7 +148,7 @@ class Tag:
     name: str
     sha: str
     timestamp: datetime
-    message: Optional[str] = None
+    message: str | None = None
     is_semver: bool = False
 
     def __str__(self) -> str:
@@ -162,7 +161,7 @@ class CommitGroup:
 
     commit_type: CommitType
     commits: list[Commit] = field(default_factory=list)
-    ai_summary: Optional[str] = None
+    ai_summary: str | None = None
 
     @property
     def heading(self) -> str:
@@ -180,9 +179,9 @@ class ChangelogEntry:
     version: str
     date: datetime
     groups: list[CommitGroup] = field(default_factory=list)
-    intro: Optional[str] = None
-    repo_url: Optional[str] = None
+    intro: str | None = None
+    repo_url: str | None = None
 
-    from_tag: Optional[Tag] = None
-    to_tag: Optional[Tag] = None
+    from_tag: Tag | None = None
+    to_tag: Tag | None = None
     all_commits: list[Commit] = field(default_factory=list)
